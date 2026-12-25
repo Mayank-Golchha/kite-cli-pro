@@ -637,13 +637,19 @@ mod tests {
         let table = table_path(&path);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         let write_master = |row: &str, secs: u64| {
-            std::fs::write(&path, row).unwrap();
+            #[cfg(unix)]
+            let write_path = path.with_extension("replacement");
+            #[cfg(not(unix))]
+            let write_path = path.clone();
+            std::fs::write(&write_path, row).unwrap();
             std::fs::File::options()
                 .write(true)
-                .open(&path)
+                .open(&write_path)
                 .unwrap()
                 .set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(secs))
                 .unwrap();
+            #[cfg(unix)]
+            std::fs::rename(write_path, &path).unwrap();
         };
         let first = ROWS[0].to_string();
         let token = read_only_token(&super::InstrumentStore::new(parse(&first).unwrap()));
