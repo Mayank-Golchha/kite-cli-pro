@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-12-25
+
+### Added
+
+- **110+ Built-in Technical Indicators** across Trend, Momentum, Volatility, Volume, Support/Resistance & Price Levels, and Chart Systems (`I` to browse, `M` to manage active indicators).
+- **Pine Script v4/v5 Engine** (`pine-lang`, MPL-2.0) with local sandboxed execution, `.pine` file import, live editor (`P`), compile/runtime diagnostics, and `Ctrl+E` apply.
+- **Multi-panel Oscillators & Continuous Line Rendering** with box-drawing connectors (`╭`/`╮`/`╰`/`╯`/`│`), mouse-wheel / `H`/`L` chart scrolling, and `kite-ta` companion bridge.
+
 ### Added
 
 - Choose a screener preset in the TUI's Movers pane with `Ctrl-P`. Press `p` or `Shift-P` to cycle through presets. The pane remembers your selection and keeps the current index universe.
