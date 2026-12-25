@@ -39,7 +39,7 @@ Official `zerodha/kite-cli` ships with 5 basic indicators (`SMA`, `EMA`, `Bollin
 
 ## Installation (For Non-Programmers)
 
-You do **not** need Rust, Git, or any programming tools to install Kite CLI Pro.
+You do **not** need Rust, Git, or any programming tools to install Kite CLI Pro. Running the installer installs the **`kite` command itself** (with all standard Kite CLI features **plus** the 110+ indicators and Pine Script engine built in).
 
 ### Windows (PowerShell)
 
@@ -62,17 +62,21 @@ Download the prebuilt archive for your platform from the [Releases](https://gith
 
 ---
 
-## Quickstart
+## How to Run & Login
 
-1. **Sign in with your Zerodha account** (uses Kite CLI's standard login & session):
+1. **Log in to your Zerodha Kite account first** (required for live & historical market data):
    ```sh
    kite auth login
    ```
-2. **Launch the full trading & charting workspace**:
+   Follow the prompts for your Kite User ID, password, and 2FA code. *(You can also run `kite` directly and sign in on the interactive login screen.)*
+
+2. **Launch Kite CLI Pro**:
    ```sh
    kite
    ```
-3. **Open Indicators & Pine Script** (when a Chart pane is focused):
+3. **Open a Chart & Use Indicators / Pine Script**:
+   - Press `2` to switch to the **Trading** workspace (or press `c` on any holding/order row).
+   - Press `Tab` until the **`> Chart`** pane is focused.
    - Press **`I`** → Open the **110+ Indicator Browser** (`/` to search, `←`/`→` for categories, `Enter` to add)
    - Press **`M`** → Open the **Active Indicator Manager** (`Space` to toggle, `Enter` for settings/colors/subpanel, `K`/`J` to reorder, `Delete` to remove)
    - Press **`P`** → Open the **Pine Script Editor** (`Ctrl+S` to save, **`Ctrl+E`** to validate & apply to chart, `Ctrl+I` to import `.pine`)
