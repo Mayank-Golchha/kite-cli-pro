@@ -1,3 +1,8 @@
+#![allow(
+    clippy::too_many_lines,
+    clippy::redundant_closure_for_method_calls,
+    dead_code
+)]
 use super::modal_block;
 use crate::tui::app::{
     App, BrowserCategory, BrowserItemKind, IndicatorBrowserState, IndicatorManagerState, Modal,

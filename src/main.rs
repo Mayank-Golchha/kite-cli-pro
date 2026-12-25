@@ -3,6 +3,7 @@ use kite::{app, cli, commands};
 
 #[tokio::main]
 async fn main() {
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
     let cli = cli::Cli::parse();
     let json_mode = cli.json;

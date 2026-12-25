@@ -49,7 +49,10 @@ pub fn typical_prices(candles: &[Candle]) -> Vec<f64> {
 }
 
 pub fn median_prices(candles: &[Candle]) -> Vec<f64> {
-    candles.iter().map(|c| (c.high + c.low) / 2.0).collect()
+    candles
+        .iter()
+        .map(|c| f64::midpoint(c.high, c.low))
+        .collect()
 }
 
 pub fn sma_slice(values: &[f64], period: usize) -> Vec<Option<f64>> {
@@ -257,8 +260,8 @@ pub fn linreg_slice(values: &[f64], period: usize) -> Vec<Option<f64>> {
     for i in (period - 1)..values.len() {
         let w = &values[i + 1 - period..=i];
         let sum_y: f64 = w.iter().sum();
-        let sum_xy: f64 = w.iter().enumerate().map(|(x, &y)| to_f64(x) * y).sum();
-        let slope = (pf * sum_xy - sum_x * sum_y) / denom;
+        let sum_prod: f64 = w.iter().enumerate().map(|(x, &y)| to_f64(x) * y).sum();
+        let slope = (pf * sum_prod - sum_x * sum_y) / denom;
         let intercept = (sum_y - slope * sum_x) / pf;
         out[i] = finite(intercept + slope * (pf - 1.0));
     }

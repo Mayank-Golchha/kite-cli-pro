@@ -124,6 +124,7 @@ impl Setup {
 fn isolated_env(command: &mut Command) -> &mut Command {
     command.env_clear();
     #[cfg(windows)]
+    #[allow(clippy::single_element_loop)]
     for name in ["SYSTEMROOT"] {
         if let Some(value) = std::env::var_os(name) {
             command.env(name, value);

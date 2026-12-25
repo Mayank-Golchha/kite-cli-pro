@@ -98,6 +98,7 @@ const P_RENKO: &[ParamSpec] = &[p_float("Brick (0=Auto)", 0.0, 1000.0, 0.0, 0.5)
 const P_PCT_REV: &[ParamSpec] = &[p_float("Reversal %", 0.1, 25.0, 1.0, 0.25)];
 const P_ZIGZAG: &[ParamSpec] = &[p_float("Deviation %", 0.5, 25.0, 3.0, 0.5)];
 
+#[allow(clippy::too_many_arguments)]
 const fn spec(
     id: &'static str,
     name: &'static str,

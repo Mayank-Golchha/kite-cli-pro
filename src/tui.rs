@@ -3,6 +3,12 @@ mod app;
 mod bids;
 pub mod bridge;
 mod candles;
+#[allow(
+    clippy::must_use_candidate,
+    clippy::missing_errors_doc,
+    clippy::missing_panics_doc,
+    clippy::return_self_not_must_use
+)]
 pub mod data;
 mod event;
 mod form;

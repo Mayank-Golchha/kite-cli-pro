@@ -168,11 +168,11 @@ pub(super) fn oscillator(
     }
 }
 
-pub(super) fn computed_overlays<'a>(
-    computed: &'a [indicators::ComputedIndicator],
+pub(super) fn computed_overlays(
+    computed: &[indicators::ComputedIndicator],
     len: usize,
     window: Range<usize>,
-) -> Vec<IndicatorLine<'a>> {
+) -> Vec<IndicatorLine<'_>> {
     if window.end > len || window.is_empty() {
         return Vec::new();
     }
@@ -193,10 +193,10 @@ pub(super) fn computed_overlays<'a>(
                 .filter(|_| item.instance.color == indicators::ColorChoice::Auto)
                 .unwrap_or(item.instance.color)
                 .to_color();
-            let glyph = if item.instance.line_style != indicators::LineStyle::Solid {
-                item.instance.line_style.glyph()
-            } else {
+            let glyph = if item.instance.line_style == indicators::LineStyle::Solid {
                 line.style.glyph()
+            } else {
+                item.instance.line_style.glyph()
             };
             out.push(IndicatorLine {
                 values: &line.values[window.clone()],
@@ -213,12 +213,12 @@ pub(super) struct NamedOscillator<'a> {
     pub(super) osc: Oscillator<'a>,
 }
 
-pub(super) fn computed_oscillators<'a>(
-    computed: &'a [indicators::ComputedIndicator],
+pub(super) fn computed_oscillators(
+    computed: &[indicators::ComputedIndicator],
     len: usize,
     window: Range<usize>,
     readout_idx: usize,
-) -> Vec<NamedOscillator<'a>> {
+) -> Vec<NamedOscillator<'_>> {
     if window.end > len || window.is_empty() {
         return Vec::new();
     }
@@ -245,10 +245,10 @@ pub(super) fn computed_oscillators<'a>(
                 .filter(|_| item.instance.color == indicators::ColorChoice::Auto)
                 .unwrap_or(item.instance.color)
                 .to_color();
-            let glyph = if item.instance.line_style != indicators::LineStyle::Solid {
-                item.instance.line_style.glyph()
-            } else {
+            let glyph = if item.instance.line_style == indicators::LineStyle::Solid {
                 line.style.glyph()
+            } else {
+                item.instance.line_style.glyph()
             };
             if let Some(Some(v)) = line.values.get(readout_idx) {
                 readout_vals.push(format::price(*v));

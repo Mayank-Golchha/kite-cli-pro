@@ -20,6 +20,7 @@ impl App {
         }
     }
 
+    #[allow(clippy::too_many_lines)]
     pub(in crate::tui::app) fn select_in_list(&mut self, list: ui::HitList, index: usize) {
         match list {
             ui::HitList::Pane(pane) => {

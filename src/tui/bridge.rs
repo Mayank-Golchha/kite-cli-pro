@@ -1,3 +1,4 @@
+#![allow(clippy::missing_errors_doc, clippy::needless_pass_by_value)]
 use crate::tui::app::{App, ChartTarget};
 use crate::tui::candles::SeriesKey;
 use crate::tui::data::{Candle, ChartInterval, DataEvent};

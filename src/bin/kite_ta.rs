@@ -16,7 +16,7 @@ struct Args {
     #[arg(short, long, default_value = "5m")]
     interval: String,
 
-    /// Path to the official prebuilt `kite` binary (or set KITE_BIN)
+    /// Path to the official prebuilt `kite` binary (or set `KITE_BIN`)
     #[arg(long)]
     kite_bin: Option<String>,
 

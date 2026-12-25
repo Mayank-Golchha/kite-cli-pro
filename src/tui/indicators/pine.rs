@@ -63,7 +63,7 @@ impl PineScriptStore {
                 }
             }
         }
-        scripts.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+        scripts.sort_by_key(|a| a.name.to_lowercase());
         Self { scripts, dir }
     }
 
@@ -98,8 +98,7 @@ impl PineScriptStore {
             *existing = entry.clone();
         } else {
             self.scripts.push(entry.clone());
-            self.scripts
-                .sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+            self.scripts.sort_by_key(|a| a.name.to_lowercase());
         }
         Ok(entry)
     }
@@ -384,7 +383,7 @@ indicator("Bad")
 plot(unknown_var_xyz)
 "#;
         let err = validate_pine(bad_syntax).expect_err("should fail");
-        assert!(!err.is_empty());
+        assert_ne!(err, "");
 
         let bars = sample_bars(10);
         let out = execute_pine(bad_syntax, &bars, &[]);

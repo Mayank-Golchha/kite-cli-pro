@@ -924,11 +924,11 @@ impl ChartPane {
     pub fn remove_indicator(&mut self, uid: u64) -> bool {
         let before = self.active.len();
         self.active.retain(|item| item.uid != uid);
-        if self.active.len() != before {
+        if self.active.len() == before {
+            false
+        } else {
             self.bump_indicators_rev();
             true
-        } else {
-            false
         }
     }
 

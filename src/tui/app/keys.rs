@@ -211,6 +211,7 @@ impl App {
         }
     }
 
+    #[allow(clippy::too_many_lines)]
     fn key_view(&mut self, key: KeyEvent) {
         let pane = self.focused_pane();
         match key.code {

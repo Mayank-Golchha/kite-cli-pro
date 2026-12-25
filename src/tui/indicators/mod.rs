@@ -1,3 +1,16 @@
+#![allow(
+    clippy::many_single_char_names,
+    clippy::similar_names,
+    clippy::too_many_lines,
+    clippy::manual_midpoint,
+    clippy::needless_range_loop,
+    clippy::if_not_else,
+    clippy::used_underscore_binding,
+    clippy::type_complexity,
+    clippy::manual_memcpy,
+    clippy::manual_clamp,
+    dead_code
+)]
 pub mod catalog;
 pub mod legacy;
 pub mod levels;
@@ -14,8 +27,7 @@ pub use catalog::{CATALOG, spec_by_id};
 pub use legacy::*;
 pub use types::{
     ColorChoice, ComputedIndicator, DisplayLocation, IndicatorCategory, IndicatorInstance,
-    IndicatorKind, IndicatorOutput, IndicatorSpec, LineStyle, OutputLine, ParamKind, ParamSpec,
-    ParamValue,
+    IndicatorKind, IndicatorOutput, IndicatorSpec, LineStyle, ParamValue,
 };
 
 use crate::tui::data::Candle;
@@ -131,7 +143,7 @@ mod engine_tests {
             let empty = compute_builtin(spec.id, &inst.params, &[]);
             assert!(empty.error.is_none(), "empty input errored on {}", spec.id);
             for line in &empty.lines {
-                assert!(line.values.is_empty());
+                assert_eq!(line.values, []);
             }
         }
     }

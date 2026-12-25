@@ -1,3 +1,14 @@
+#![allow(
+    clippy::too_many_lines,
+    clippy::if_not_else,
+    clippy::unnecessary_sort_by,
+    clippy::redundant_closure_for_method_calls,
+    clippy::match_same_arms,
+    clippy::assigning_clones,
+    clippy::cast_lossless,
+    clippy::assert_is_empty,
+    dead_code
+)]
 use crate::tui::app::{App, Modal, ToastLevel};
 use crate::tui::indicators::pine::{
     STARTER_TEMPLATE, default_display_location, execute_pine, extract_title, validate_pine,
@@ -986,8 +997,7 @@ mod tests {
         let bars: Vec<_> = (0..60)
             .map(|i| {
                 let ts = format!("2026-01-01 {:02}:{:02}:00", 9 + i / 60, i % 60);
-                #[expect(clippy::cast_precision_loss)]
-                let p = 100.0 + (i as f64) * 0.4;
+                let p = 100.0 + f64::from(i) * 0.4;
                 candle_at(&ts, p - 0.3, p + 0.8, p - 0.8, p, 1000)
             })
             .collect();

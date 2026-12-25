@@ -1,3 +1,9 @@
+#![allow(
+    clippy::too_many_lines,
+    clippy::if_not_else,
+    unused_variables,
+    dead_code
+)]
 mod indicator;
 mod panes;
 #[cfg(test)]
