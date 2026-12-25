@@ -71,7 +71,12 @@ impl PineScriptStore {
         self.scripts.iter().find(|s| s.id == id)
     }
 
-    pub fn save_script(&mut self, id: &str, name: &str, source: &str) -> Result<PineScriptEntry, String> {
+    pub fn save_script(
+        &mut self,
+        id: &str,
+        name: &str,
+        source: &str,
+    ) -> Result<PineScriptEntry, String> {
         let clean_id = sanitize_id(id);
         let entry = PineScriptEntry {
             id: clean_id.clone(),
@@ -128,7 +133,13 @@ fn sanitize_id(raw: &str) -> String {
         .trim()
         .to_lowercase()
         .chars()
-        .map(|c| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '_' || c == '-' {
+                c
+            } else {
+                '_'
+            }
+        })
         .collect();
     if s.is_empty() {
         "custom_script".to_string()
@@ -210,11 +221,7 @@ pub fn validate_pine(source: &str) -> Result<PineMetadata, String> {
     Ok(meta)
 }
 
-pub fn execute_pine(
-    source: &str,
-    candles: &[Candle],
-    _params: &[ParamValue],
-) -> IndicatorOutput {
+pub fn execute_pine(source: &str, candles: &[Candle], _params: &[ParamValue]) -> IndicatorOutput {
     execute_pine_with_timeout(source, candles, HashMap::new(), DEFAULT_TIMEOUT_MS)
 }
 
@@ -259,7 +266,9 @@ pub fn execute_pine_with_timeout(
     for (idx, bar) in bars.iter().enumerate() {
         if idx % 32 == 0 && started.elapsed() > deadline {
             return IndicatorOutput {
-                error: Some(format!("Pine Script execution timed out after {timeout_ms}ms")),
+                error: Some(format!(
+                    "Pine Script execution timed out after {timeout_ms}ms"
+                )),
                 ..Default::default()
             };
         }

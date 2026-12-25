@@ -67,9 +67,9 @@ jobs:
         shell: bash
       - name: Build and package with rlsr
         env:
-          KITE_API_ROOT: ${{ secrets.KITE_API_ROOT }}
-          KITE_DEFAULT_API_KEY: ${{ secrets.KITE_DEFAULT_API_KEY }}
-          KITE_TICKER_URL: ${{ secrets.KITE_TICKER_URL }}
+          KITE_API_ROOT: ${{ secrets.KITE_API_ROOT || 'https://api-mobile.kite.trade' }}
+          KITE_DEFAULT_API_KEY: ${{ secrets.KITE_DEFAULT_API_KEY || 'kitecli' }}
+          KITE_TICKER_URL: ${{ secrets.KITE_TICKER_URL || 'wss://ws.kite.trade' }}
           TARGET: ${{ matrix.target }}
           RUST_LOG: info
         run: '"$RUNNER_TEMP/rlsr-bin/rlsr" --config rlsr.toml --skip-publish --split --targets "$TARGET"'
@@ -77,18 +77,18 @@ jobs:
       - name: Build and package with rlsr on Windows
         if: runner.os == 'Windows'
         env:
-          KITE_API_ROOT: ${{ secrets.KITE_API_ROOT }}
-          KITE_DEFAULT_API_KEY: ${{ secrets.KITE_DEFAULT_API_KEY }}
-          KITE_TICKER_URL: ${{ secrets.KITE_TICKER_URL }}
+          KITE_API_ROOT: ${{ secrets.KITE_API_ROOT || 'https://api-mobile.kite.trade' }}
+          KITE_DEFAULT_API_KEY: ${{ secrets.KITE_DEFAULT_API_KEY || 'kitecli' }}
+          KITE_TICKER_URL: ${{ secrets.KITE_TICKER_URL || 'wss://ws.kite.trade' }}
           TARGET: ${{ matrix.target }}
           RUST_LOG: info
         run: '& "$env:RUNNER_TEMP\rlsr-bin\rlsr.exe" --config rlsr.toml --skip-publish --split --targets "$env:TARGET"'
       - name: Verify Windows archive and compiled settings
         if: runner.os == 'Windows'
         env:
-          KITE_API_ROOT: ${{ secrets.KITE_API_ROOT }}
-          KITE_DEFAULT_API_KEY: ${{ secrets.KITE_DEFAULT_API_KEY }}
-          KITE_TICKER_URL: ${{ secrets.KITE_TICKER_URL }}
+          KITE_API_ROOT: ${{ secrets.KITE_API_ROOT || 'https://api-mobile.kite.trade' }}
+          KITE_DEFAULT_API_KEY: ${{ secrets.KITE_DEFAULT_API_KEY || 'kitecli' }}
+          KITE_TICKER_URL: ${{ secrets.KITE_TICKER_URL || 'wss://ws.kite.trade' }}
         run: python scripts/release.py verify-windows-archive x86_64-pc-windows-msvc
       - name: Upload private Windows preview
         if: github.event_name == 'workflow_dispatch' && matrix.target == 'x86_64-pc-windows-msvc'

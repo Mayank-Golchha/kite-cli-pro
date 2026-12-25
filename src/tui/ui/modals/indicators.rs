@@ -38,11 +38,7 @@ fn ctrl_ev(c: char) -> KeyEvent {
     KeyEvent::new(KeyCode::Char(c), KeyModifiers::CONTROL)
 }
 
-pub(super) fn draw_indicator_browser(
-    frame: &mut Frame,
-    state: &IndicatorBrowserState,
-    app: &App,
-) {
+pub(super) fn draw_indicator_browser(frame: &mut Frame, state: &IndicatorBrowserState, app: &App) {
     let area = centered_rect(86, 84, frame.area());
     let entries = state.entries(app);
     let active_count = app
@@ -76,7 +72,9 @@ pub(super) fn draw_indicator_browser(
 
     // Search + Sort row
     let search_style = if state.search_focused {
-        Style::default().fg(format::accent()).add_modifier(Modifier::BOLD)
+        Style::default()
+            .fg(format::accent())
+            .add_modifier(Modifier::BOLD)
     } else {
         format::dim()
     };
@@ -139,7 +137,9 @@ pub(super) fn draw_indicator_browser(
                 KeyCode::Left
             };
             if target_idx != cur_idx {
-                app.hit.borrow_mut().push(rect, HitAction::Key(key_ev(step_key)));
+                app.hit
+                    .borrow_mut()
+                    .push(rect, HitAction::Key(key_ev(step_key)));
             }
         }
         cx = cx.saturating_add(w + 1);
@@ -161,7 +161,9 @@ pub(super) fn draw_indicator_browser(
                 Span::styled(star, Style::default().fg(format::warning())),
                 Span::styled(
                     format!("{:<8}", entry.short_name),
-                    Style::default().fg(format::info()).add_modifier(Modifier::BOLD),
+                    Style::default()
+                        .fg(format::info())
+                        .add_modifier(Modifier::BOLD),
                 ),
                 Span::raw(" "),
                 Span::raw(format!("{:<32}", entry.name)),
@@ -230,11 +232,7 @@ pub(super) fn draw_indicator_browser(
     );
 }
 
-pub(super) fn draw_indicator_manager(
-    frame: &mut Frame,
-    state: &IndicatorManagerState,
-    app: &App,
-) {
+pub(super) fn draw_indicator_manager(frame: &mut Frame, state: &IndicatorManagerState, app: &App) {
     let area = centered_rect(76, 72, frame.area());
     let active = app
         .acting_chart(app.focused_pane())
@@ -291,7 +289,9 @@ pub(super) fn draw_indicator_manager(
                     Span::styled(format!("{k:<18}"), format::dim()),
                     Span::styled(
                         format!("< {v} >"),
-                        Style::default().fg(Color::White).add_modifier(Modifier::BOLD),
+                        Style::default()
+                            .fg(Color::White)
+                            .add_modifier(Modifier::BOLD),
                     ),
                 ]))
             })
@@ -337,7 +337,9 @@ pub(super) fn draw_indicator_manager(
                     Span::styled(vis, vis_style),
                     Span::styled(
                         format!("{:<24}", inst.short_label()),
-                        Style::default().fg(Color::White).add_modifier(Modifier::BOLD),
+                        Style::default()
+                            .fg(Color::White)
+                            .add_modifier(Modifier::BOLD),
                     ),
                     Span::styled(
                         format!(" {:<11}", inst.location.label()),
@@ -405,12 +407,16 @@ pub(super) fn draw_pine_editor(frame: &mut Frame, state: &PineEditorState, app: 
 
     // Top bar: Name + Import path
     let name_style = if state.focus == PineFocus::Name {
-        Style::default().fg(format::accent()).add_modifier(Modifier::BOLD)
+        Style::default()
+            .fg(format::accent())
+            .add_modifier(Modifier::BOLD)
     } else {
         Style::default().fg(Color::White)
     };
     let import_style = if state.focus == PineFocus::ImportPath {
-        Style::default().fg(format::accent()).add_modifier(Modifier::BOLD)
+        Style::default()
+            .fg(format::accent())
+            .add_modifier(Modifier::BOLD)
     } else {
         format::dim()
     };
@@ -443,7 +449,8 @@ pub(super) fn draw_pine_editor(frame: &mut Frame, state: &PineEditorState, app: 
     if !side_items.is_empty() {
         side_ls.select(Some(state.script_idx.min(side_items.len() - 1)));
     }
-    let side_block = crate::tui::ui::focus_panel("Saved [Ctrl+O]", state.focus == PineFocus::Scripts);
+    let side_block =
+        crate::tui::ui::focus_panel("Saved [Ctrl+O]", state.focus == PineFocus::Scripts);
     let side_inner = side_block.inner(side_area);
     frame.render_widget(side_block, side_area);
     frame.render_stateful_widget(
@@ -463,9 +470,7 @@ pub(super) fn draw_pine_editor(frame: &mut Frame, state: &PineEditorState, app: 
     let ed_inner = ed_block.inner(editor_area);
     frame.render_widget(ed_block, editor_area);
     let visible_h = usize::from(ed_inner.height);
-    let scroll = state
-        .cursor_row
-        .saturating_sub(visible_h.saturating_sub(1));
+    let scroll = state.cursor_row.saturating_sub(visible_h.saturating_sub(1));
     let ed_lines: Vec<Line> = state
         .lines
         .iter()
@@ -517,7 +522,10 @@ pub(super) fn draw_pine_editor(frame: &mut Frame, state: &PineEditorState, app: 
             format::dim(),
         ))
     };
-    frame.render_widget(Paragraph::new(status_line).wrap(Wrap { trim: true }), status_area);
+    frame.render_widget(
+        Paragraph::new(status_line).wrap(Wrap { trim: true }),
+        status_area,
+    );
 
     draw_clickable_footer(
         frame,

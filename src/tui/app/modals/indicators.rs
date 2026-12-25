@@ -513,10 +513,7 @@ impl App {
             }
             KeyCode::Char('f') => {
                 if let Some(entry) = entries.get(state.selected) {
-                    if let Some(pos) = self
-                        .indicator_favorites
-                        .iter()
-                        .position(|f| f == &entry.id)
+                    if let Some(pos) = self.indicator_favorites.iter().position(|f| f == &entry.id)
                     {
                         self.indicator_favorites.remove(pos);
                     } else {
@@ -701,7 +698,10 @@ impl App {
                     let src = state.source();
                     match validate_pine(&src) {
                         Ok(meta) => {
-                            let title = meta.title.or_else(|| extract_title(&src)).unwrap_or_else(|| state.name.clone());
+                            let title = meta
+                                .title
+                                .or_else(|| extract_title(&src))
+                                .unwrap_or_else(|| state.name.clone());
                             state.name = title.clone();
                             match self.pine_store.save_script(&state.id, &title, &src) {
                                 Ok(saved) => {
@@ -913,9 +913,7 @@ impl App {
                             } else {
                                 default_display_location(&src)
                             };
-                            let key = self
-                                .chart_of(target_pane)
-                                .and_then(|c| c.key());
+                            let key = self.chart_of(target_pane).and_then(|c| c.key());
                             if let Some(key) = key
                                 && let Some(candles) = self.candles.candles(key)
                             {
@@ -972,8 +970,8 @@ mod tests {
     use super::*;
     use crate::tui::app::test_support::{char_key, test_app};
     use crate::tui::candles::SeriesKey;
-    use crate::tui::data::test_models::candle_at;
     use crate::tui::data::ChartInterval;
+    use crate::tui::data::test_models::candle_at;
     use crate::tui::ui;
     use crate::tui::workspace::{PaneId, Preset};
     use ratatui::Terminal;
@@ -996,9 +994,7 @@ mod tests {
         app.candles.insert(key, bars);
         app.trading_chart
             .resolve(Some(crate::tui::app::ChartTarget::for_test(
-                "NSE",
-                "INFY",
-                408_065,
+                "NSE", "INFY", 408_065,
             )));
         app
     }
@@ -1009,7 +1005,10 @@ mod tests {
 
         // Open Indicator Browser with 'I'
         app.on_key(char_key('I'));
-        assert!(matches!(app.modals.last(), Some(Modal::IndicatorBrowser(_))));
+        assert!(matches!(
+            app.modals.last(),
+            Some(Modal::IndicatorBrowser(_))
+        ));
 
         // Search for RSI with '/'
         app.on_key(char_key('/'));
@@ -1025,7 +1024,10 @@ mod tests {
         app.on_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         assert!(app.modals.is_empty());
         app.on_key(char_key('M'));
-        assert!(matches!(app.modals.last(), Some(Modal::IndicatorManager(_))));
+        assert!(matches!(
+            app.modals.last(),
+            Some(Modal::IndicatorManager(_))
+        ));
 
         // Open settings with Enter, toggle visibility, adjust thickness, go back
         app.on_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));

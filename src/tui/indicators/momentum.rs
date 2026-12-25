@@ -1,6 +1,6 @@
 use super::math::{
-    closes, ema_opt, ema_slice, finite, highest_slice, highs, lowest_slice, lows,
-    sma_opt, sma_slice, to_f64, true_range_slice, typical_prices,
+    closes, ema_opt, ema_slice, finite, highest_slice, highs, lowest_slice, lows, sma_opt,
+    sma_slice, to_f64, true_range_slice, typical_prices,
 };
 use super::types::{ColorChoice, IndicatorOutput, LineStyle, OutputLine, ParamValue};
 use crate::tui::data::Candle;
@@ -280,7 +280,10 @@ pub fn compute(id: &str, params: &[ParamValue], candles: &[Candle]) -> Option<In
             let out: Vec<Option<f64>> = c
                 .iter()
                 .zip(&sma)
-                .map(|(&price, m)| m.and_then(|v| (v.abs() > 1e-12).then(|| 100.0 * (price / v - 1.0))).and_then(finite))
+                .map(|(&price, m)| {
+                    m.and_then(|v| (v.abs() > 1e-12).then(|| 100.0 * (price / v - 1.0)))
+                        .and_then(finite)
+                })
                 .collect();
             IndicatorOutput {
                 lines: vec![line("RS", out, None)],
@@ -403,7 +406,11 @@ fn stoch_opt(
             let win = &series[i + 1 - period..=i];
             if win.iter().all(Option::is_some) {
                 let lo = win.iter().flatten().copied().fold(f64::INFINITY, f64::min);
-                let hi = win.iter().flatten().copied().fold(f64::NEG_INFINITY, f64::max);
+                let hi = win
+                    .iter()
+                    .flatten()
+                    .copied()
+                    .fold(f64::NEG_INFINITY, f64::max);
                 if (hi - lo).abs() > 1e-12
                     && let Some(cur) = series[i]
                 {
@@ -516,8 +523,8 @@ fn fisher(candles: &[Candle], period: usize) -> (Vec<Option<f64>>, Vec<Option<f6
         if let (Some(hh), Some(ll)) = (hi[i], lo[i])
             && (hh - ll).abs() > 1e-12
         {
-            val = (0.33 * 2.0 * ((med[i] - ll) / (hh - ll) - 0.5) + 0.67 * val)
-                .clamp(-0.999, 0.999);
+            val =
+                (0.33 * 2.0 * ((med[i] - ll) / (hh - ll) - 0.5) + 0.67 * val).clamp(-0.999, 0.999);
         } else {
             val *= 0.67;
         }

@@ -1,6 +1,4 @@
-use super::math::{
-    closes, ema_opt, ema_slice, finite, sma_slice, to_f64, typical_prices, volumes,
-};
+use super::math::{closes, ema_opt, ema_slice, finite, sma_slice, to_f64, typical_prices, volumes};
 use super::types::{ColorChoice, IndicatorOutput, LineStyle, OutputLine, ParamValue};
 use crate::tui::data::Candle;
 
@@ -237,7 +235,10 @@ pub fn compute(id: &str, params: &[ParamValue], candles: &[Candle]) -> Option<In
             }
         }
         "vol_profile" => {
-            let bins = params.first().map_or(24, ParamValue::as_usize).clamp(4, 100);
+            let bins = params
+                .first()
+                .map_or(24, ParamValue::as_usize)
+                .clamp(4, 100);
             let (poc, vah, val) = volume_profile_levels(candles, bins);
             IndicatorOutput {
                 lines: vec![

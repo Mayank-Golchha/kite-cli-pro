@@ -20,10 +20,10 @@ use super::{
     AlertFormState, AtoItemFormState, EventLogState, OrderDetailState, PaletteState, SearchState,
     ThemePickerState, WorkspacePickerState,
 };
-use indicators::{IndicatorBrowserState, IndicatorManagerState, PineEditorState};
 use crate::tui::data::AlertTrigger;
 use crate::tui::notes::NotesState;
 use crate::tui::ticket::{ConfirmState, PositionConversionState, TicketState};
+use indicators::{IndicatorBrowserState, IndicatorManagerState, PineEditorState};
 
 #[derive(Debug, Clone, Copy)]
 pub struct TicketPrefs {

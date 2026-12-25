@@ -44,7 +44,8 @@ async fn main() -> Result<()> {
         .or_else(|| std::env::var("KITE_BIN").ok())
         .unwrap_or_else(|| "kite".to_string());
     if args.check {
-        let (target, count) = kite::tui::bridge::check_prebuilt_bridge(kite_bin, args.symbol, interval)?;
+        let (target, count) =
+            kite::tui::bridge::check_prebuilt_bridge(kite_bin, args.symbol, interval)?;
         println!(
             "OK: {} (token={}) loaded {} candles ({})",
             target.label(),

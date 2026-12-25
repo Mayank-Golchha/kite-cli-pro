@@ -124,8 +124,7 @@ pub fn compute(id: &str, params: &[ParamValue], candles: &[Candle]) -> Option<In
             let conv = params.first().map_or(9, ParamValue::as_usize).max(1);
             let base = params.get(1).map_or(26, ParamValue::as_usize).max(1);
             let span_b = params.get(2).map_or(52, ParamValue::as_usize).max(1);
-            let (tenkan, kijun, senkou_a, senkou_b, chikou) =
-                ichimoku(candles, conv, base, span_b);
+            let (tenkan, kijun, senkou_a, senkou_b, chikou) = ichimoku(candles, conv, base, span_b);
             IndicatorOutput {
                 lines: vec![
                     line("Tenkan", tenkan, Some(ColorChoice::Cyan)),
@@ -164,7 +163,7 @@ pub fn compute(id: &str, params: &[ParamValue], candles: &[Candle]) -> Option<In
                     line("-DI", minus_di, Some(ColorChoice::Red)),
                 ],
                 fixed_bounds: Some((0.0, 100.0)),
-            error: None,
+                error: None,
             }
         }
         "aroon" => {
@@ -624,7 +623,11 @@ fn psar(candles: &[Candle], step: f64, max_af: f64) -> Vec<Option<f64>> {
     let mut bull = candles[1].close >= candles[0].close;
     let mut af = step.clamp(0.001, 0.2);
     let max_af = max_af.max(af);
-    let mut sar = if bull { candles[0].low } else { candles[0].high };
+    let mut sar = if bull {
+        candles[0].low
+    } else {
+        candles[0].high
+    };
     let mut ep = if bull {
         candles[1].high
     } else {
@@ -663,7 +666,10 @@ fn psar(candles: &[Candle], step: f64, max_af: f64) -> Vec<Option<f64>> {
     out
 }
 
-fn adx(candles: &[Candle], period: usize) -> (Vec<Option<f64>>, Vec<Option<f64>>, Vec<Option<f64>>) {
+fn adx(
+    candles: &[Candle],
+    period: usize,
+) -> (Vec<Option<f64>>, Vec<Option<f64>>, Vec<Option<f64>>) {
     let n = candles.len();
     if period == 0 || n <= period {
         return (vec![None; n], vec![None; n], vec![None; n]);

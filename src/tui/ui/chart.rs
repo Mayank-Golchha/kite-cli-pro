@@ -34,7 +34,14 @@ const TICK_GLYPH: char = '╷';
 const LINE_GLYPH: &str = "─";
 const BAND_GLYPH: &str = "╌";
 const CROSSHAIR: &str = "┊";
-const TITLE_HINTS: &[&str] = &["i interval", "I indicators", "M manage", "P pine", "h/l scan", "v volume"];
+const TITLE_HINTS: &[&str] = &[
+    "i interval",
+    "I indicators",
+    "M manage",
+    "P pine",
+    "h/l scan",
+    "v volume",
+];
 const TITLE_HINT_SEP: &str = " · ";
 
 fn candle_window(candles_len: usize, slots: usize, cursor: Option<usize>) -> (usize, usize) {
@@ -345,7 +352,9 @@ pub fn draw_chart(frame: &mut Frame, area: Rect, req: ChartRequest<'_>) -> Optio
     let (osc_rows, _) = multi_osc_rows(inner.height, show_volume, panels);
 
     let head = title_head_for(&req, osc_rows);
-    let budget = area.width.saturating_sub(u16::try_from(head.chars().count()).unwrap_or(u16::MAX) + 4);
+    let budget = area
+        .width
+        .saturating_sub(u16::try_from(head.chars().count()).unwrap_or(u16::MAX) + 4);
     let hints_str = super::fit_hints(budget, TITLE_HINT_SEP, TITLE_HINTS);
     let hints = if hints_str.is_empty() {
         String::new()
@@ -381,14 +390,7 @@ pub fn draw_chart(frame: &mut Frame, area: Rect, req: ChartRequest<'_>) -> Optio
         }
     };
 
-    let geo = chart_geometry_panels(
-        inner,
-        candles,
-        cursor,
-        hover,
-        show_volume,
-        panels,
-    );
+    let geo = chart_geometry_panels(inner, candles, cursor, hover, show_volume, panels);
     draw_chart_panes(frame, candles, &req, geo);
     let ChartGeometry {
         price: price_area,
@@ -538,23 +540,11 @@ fn draw_chart_panes(
                             header_area,
                         );
                         draw_oscillator_pane(
-                            frame,
-                            plot_area,
-                            &panel.osc,
-                            visible_n,
-                            hovered,
-                            pad,
-                            axis_cols,
+                            frame, plot_area, &panel.osc, visible_n, hovered, pad, axis_cols,
                         );
                     } else {
                         draw_oscillator_pane(
-                            frame,
-                            sub,
-                            &panel.osc,
-                            visible_n,
-                            hovered,
-                            pad,
-                            axis_cols,
+                            frame, sub, &panel.osc, visible_n, hovered, pad, axis_cols,
                         );
                     }
                     y += h;

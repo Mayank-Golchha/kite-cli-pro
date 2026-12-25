@@ -134,8 +134,8 @@ fn resolve_symbol(kite_bin: &str, symbol: &str) -> Result<ChartTarget> {
         let err = String::from_utf8_lossy(&out.stderr);
         bail!("`{kite_bin} market resolve` failed: {err}");
     }
-    let val: Value = serde_json::from_slice(&out.stdout)
-        .context("invalid JSON from `kite market resolve`")?;
+    let val: Value =
+        serde_json::from_slice(&out.stdout).context("invalid JSON from `kite market resolve`")?;
     let first = val
         .get("matches")
         .and_then(|m| m.as_array())

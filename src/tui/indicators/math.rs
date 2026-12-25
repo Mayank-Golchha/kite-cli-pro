@@ -257,11 +257,7 @@ pub fn linreg_slice(values: &[f64], period: usize) -> Vec<Option<f64>> {
     for i in (period - 1)..values.len() {
         let w = &values[i + 1 - period..=i];
         let sum_y: f64 = w.iter().sum();
-        let sum_xy: f64 = w
-            .iter()
-            .enumerate()
-            .map(|(x, &y)| to_f64(x) * y)
-            .sum();
+        let sum_xy: f64 = w.iter().enumerate().map(|(x, &y)| to_f64(x) * y).sum();
         let slope = (pf * sum_xy - sum_x * sum_y) / denom;
         let intercept = (sum_y - slope * sum_x) / pf;
         out[i] = finite(intercept + slope * (pf - 1.0));

@@ -487,9 +487,15 @@ fn chart_bindings() -> Vec<Binding> {
         b("C", "make the chart fill the pane / back to the split"),
         b("i", "cycle chart interval"),
         b("I", "open indicator browser (110+ built-ins & Pine Script)"),
-        b("M", "manage active indicators, parameters, colors & subpanels"),
+        b(
+            "M",
+            "manage active indicators, parameters, colors & subpanels",
+        ),
         b("P", "open Pine Script editor & script manager"),
-        b("Ctrl-I", "cycle quick chart indicator (SMA/EMA/Bollinger/RSI/MACD)"),
+        b(
+            "Ctrl-I",
+            "cycle quick chart indicator (SMA/EMA/Bollinger/RSI/MACD)",
+        ),
         b("v", "show / hide chart volume"),
         b("h / l", "scan to an older / newer candle"),
         b(

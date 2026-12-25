@@ -436,11 +436,7 @@ fn linreg_stats(closes: &[f64], period: usize, want_slope: bool) -> Vec<Option<f
         let w = &closes[i + 1 - period..=i];
         let sum_y: f64 = w.iter().sum();
         let sum_y2: f64 = w.iter().map(|&y| y * y).sum();
-        let sum_xy: f64 = w
-            .iter()
-            .enumerate()
-            .map(|(x, &y)| to_f64(x) * y)
-            .sum();
+        let sum_xy: f64 = w.iter().enumerate().map(|(x, &y)| to_f64(x) * y).sum();
         let num = pf * sum_xy - sum_x * sum_y;
         if want_slope {
             out[i] = finite(num / denom_x);

@@ -300,7 +300,10 @@ fn swing_range(candles: &[Candle], lookback: usize) -> (Option<f64>, Option<f64>
     }
     let start = candles.len().saturating_sub(lookback);
     let slice = &candles[start..];
-    let hi = slice.iter().map(|c| c.high).fold(f64::NEG_INFINITY, f64::max);
+    let hi = slice
+        .iter()
+        .map(|c| c.high)
+        .fold(f64::NEG_INFINITY, f64::max);
     let lo = slice.iter().map(|c| c.low).fold(f64::INFINITY, f64::min);
     (finite(hi), finite(lo))
 }

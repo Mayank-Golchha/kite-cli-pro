@@ -501,13 +501,47 @@ pub(super) fn hints_for(
             }
         },
         Some(Modal::IndicatorBrowser(_)) => {
-            const { &[nav(&["↑/↓:move", "←/→:category", "/:search"]), act(&["Enter:add", "f:fav", "s:sort", "m:manage", "p:pine", "Esc:close"])] }
+            const {
+                &[
+                    nav(&["↑/↓:move", "←/→:category", "/:search"]),
+                    act(&[
+                        "Enter:add",
+                        "f:fav",
+                        "s:sort",
+                        "m:manage",
+                        "p:pine",
+                        "Esc:close",
+                    ]),
+                ]
+            }
         }
         Some(Modal::IndicatorManager(_)) => {
-            const { &[nav(&["↑/↓:move", "K/J:reorder"]), act(&["Space:toggle", "Enter:settings", "Del:remove", "a:add", "Esc:close"])] }
+            const {
+                &[
+                    nav(&["↑/↓:move", "K/J:reorder"]),
+                    act(&[
+                        "Space:toggle",
+                        "Enter:settings",
+                        "Del:remove",
+                        "a:add",
+                        "Esc:close",
+                    ]),
+                ]
+            }
         }
         Some(Modal::PineEditor(_)) => {
-            const { &[nav(&["Tab:focus", "Ctrl-O:saved"]), act(&["Ctrl-S:save", "Ctrl-E:apply", "Ctrl-Z:undo", "Ctrl-N:new", "Esc:close"])] }
+            const {
+                &[
+                    nav(&["Tab:focus", "Ctrl-O:saved"]),
+                    act(&[
+                        "Ctrl-S:save",
+                        "Ctrl-E:apply",
+                        "Ctrl-Z:undo",
+                        "Ctrl-N:new",
+                        "Esc:close",
+                    ]),
+                ]
+            }
         }
     }
 }

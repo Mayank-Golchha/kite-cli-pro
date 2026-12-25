@@ -140,13 +140,12 @@ impl App {
                     state.script_idx = clamped;
                     state.focus = crate::tui::app::modals::indicators::PineFocus::Scripts;
                     if let Some(entry) = self.pine_store.scripts.get(clamped) {
-                        *state =
-                            crate::tui::app::modals::indicators::PineEditorState::from_entry(
-                                &entry.id,
-                                &entry.name,
-                                &entry.source,
-                                clamped,
-                            );
+                        *state = crate::tui::app::modals::indicators::PineEditorState::from_entry(
+                            &entry.id,
+                            &entry.name,
+                            &entry.source,
+                            clamped,
+                        );
                     }
                 }
             }

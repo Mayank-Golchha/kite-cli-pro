@@ -47,11 +47,7 @@ pub(super) fn line_at(
         .map(|line| (line.glyph, line.color))
 }
 
-pub(super) fn gap_at(
-    placed: &[PlacedLine],
-    col: usize,
-    r: usize,
-) -> Option<(&'static str, Color)> {
+pub(super) fn gap_at(placed: &[PlacedLine], col: usize, r: usize) -> Option<(&'static str, Color)> {
     for line in placed {
         let Some(curr) = line.rows.get(col).copied().flatten() else {
             continue;

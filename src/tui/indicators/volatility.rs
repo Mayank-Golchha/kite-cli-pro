@@ -119,7 +119,13 @@ pub fn compute(id: &str, params: &[ParamValue], candles: &[Candle]) -> Option<In
             let out: Vec<Option<f64>> = sd
                 .into_iter()
                 .enumerate()
-                .map(|(i, v)| if i >= period { v.and_then(|s| finite(s * ann)) } else { None })
+                .map(|(i, v)| {
+                    if i >= period {
+                        v.and_then(|s| finite(s * ann))
+                    } else {
+                        None
+                    }
+                })
                 .collect();
             IndicatorOutput {
                 lines: vec![line("HV %", out, None)],
