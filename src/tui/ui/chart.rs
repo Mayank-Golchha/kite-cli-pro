@@ -5,7 +5,8 @@ mod test_support;
 mod time_axis;
 
 use indicator::{
-    IndicatorLine, Oscillator, PlacedLine, fold_range, line_at, oscillator, price_overlays,
+    IndicatorLine, Oscillator, PlacedLine, computed_oscillators, computed_overlays, fold_range,
+    gap_at, line_at, oscillator, price_overlays,
 };
 use panes::{draw_oscillator_pane, draw_price_pane, draw_volume_pane, readout_line};
 use time_axis::draw_time_axis;
@@ -33,7 +34,7 @@ const TICK_GLYPH: char = '╷';
 const LINE_GLYPH: &str = "─";
 const BAND_GLYPH: &str = "╌";
 const CROSSHAIR: &str = "┊";
-const TITLE_HINTS: &[&str] = &["i interval", "I indicator", "h/l scan", "v volume"];
+const TITLE_HINTS: &[&str] = &["i interval", "I indicators", "M manage", "P pine", "h/l scan", "v volume"];
 const TITLE_HINT_SEP: &str = " · ";
 
 fn candle_window(candles_len: usize, slots: usize, cursor: Option<usize>) -> (usize, usize) {
@@ -135,6 +136,7 @@ pub struct ChartRequest<'a> {
     pub show_volume: bool,
     pub indicator: ChartIndicator,
     pub series: &'a indicators::Series,
+    pub computed: &'a [indicators::ComputedIndicator],
 }
 
 #[derive(Debug, Clone)]
@@ -182,6 +184,69 @@ fn index_of_ts(candles: &[Candle], ts: &str) -> Option<usize> {
         .rposition(|candle| crate::tui::data::candle_timestamp(candle) == ts)
 }
 
+fn panel_count(req: &ChartRequest<'_>) -> usize {
+    if !req.computed.is_empty() {
+        req.computed
+            .iter()
+            .filter(|c| {
+                c.instance.visible
+                    && c.instance.location == indicators::DisplayLocation::Panel
+                    && c.output.error.is_none()
+            })
+            .count()
+    } else {
+        usize::from(req.indicator.is_oscillator())
+    }
+}
+
+fn multi_osc_rows(height: u16, show_volume: bool, panels: usize) -> (u16, u16) {
+    let budget = height.saturating_sub(2);
+    let vol_rows = if show_volume { VOL_ROWS.min(budget) } else { 0 };
+    if panels == 0 {
+        return (0, vol_rows);
+    }
+    if panels == 1 {
+        let (_, v) = aux_pane_rows(height, show_volume, true);
+        let (o, _) = aux_pane_rows(height, show_volume, true);
+        return (o, v);
+    }
+    let avail = height.saturating_sub(1 + vol_rows + PRICE_MIN_ROWS);
+    if avail < 3 {
+        return (0, vol_rows);
+    }
+    let max_total = (OSC_ROWS * u16::try_from(panels).unwrap_or(1)).min(avail);
+    (max_total, vol_rows)
+}
+
+fn title_head_for(req: &ChartRequest<'_>, osc_rows: u16) -> String {
+    let interval = req.interval.label();
+    if !req.computed.is_empty() {
+        let labels: Vec<String> = req
+            .computed
+            .iter()
+            .filter(|c| c.instance.visible)
+            .take(4)
+            .map(|c| c.instance.short_label())
+            .collect();
+        if labels.is_empty() {
+            return format!(" chart · {interval} ");
+        }
+        let extra = req
+            .computed
+            .iter()
+            .filter(|c| c.instance.visible)
+            .count()
+            .saturating_sub(4);
+        let joined = if extra > 0 {
+            format!("{} +{extra}", labels.join(", "))
+        } else {
+            labels.join(", ")
+        };
+        return format!(" chart · {interval} · {joined} ");
+    }
+    title_head(req.indicator, req.interval, osc_rows)
+}
+
 fn chart_geometry(
     inner: Rect,
     candles: &[Candle],
@@ -190,7 +255,25 @@ fn chart_geometry(
     show_volume: bool,
     show_oscillator: bool,
 ) -> ChartGeometry {
-    let (osc_rows, vol_rows) = aux_pane_rows(inner.height, show_volume, show_oscillator);
+    chart_geometry_panels(
+        inner,
+        candles,
+        cursor,
+        hover,
+        show_volume,
+        usize::from(show_oscillator),
+    )
+}
+
+fn chart_geometry_panels(
+    inner: Rect,
+    candles: &[Candle],
+    cursor: Option<usize>,
+    hover: Option<HoverAnchor<'_>>,
+    show_volume: bool,
+    panels: usize,
+) -> ChartGeometry {
+    let (osc_rows, vol_rows) = multi_osc_rows(inner.height, show_volume, panels);
     let axis_rows = time_axis_rows(inner.height, inner.width, osc_rows, vol_rows);
     let [readout, price, time_axis, oscillator, volume] = Layout::vertical([
         Constraint::Length(1),
@@ -257,10 +340,18 @@ pub fn draw_chart(frame: &mut Frame, area: Rect, req: ChartRequest<'_>) -> Optio
         indicator,
         ..
     } = req;
+    let panels = panel_count(&req);
     let inner = Block::new().borders(Borders::TOP).inner(area);
-    let (osc_rows, _) = aux_pane_rows(inner.height, show_volume, indicator.is_oscillator());
+    let (osc_rows, _) = multi_osc_rows(inner.height, show_volume, panels);
 
-    let (head, hints) = title_text(indicator, interval, osc_rows, area.width);
+    let head = title_head_for(&req, osc_rows);
+    let budget = area.width.saturating_sub(u16::try_from(head.chars().count()).unwrap_or(u16::MAX) + 4);
+    let hints_str = super::fit_hints(budget, TITLE_HINT_SEP, TITLE_HINTS);
+    let hints = if hints_str.is_empty() {
+        String::new()
+    } else {
+        format!(" ({hints_str}) ")
+    };
     let title = Line::from(vec![
         Span::styled(head, format::title_style()),
         Span::styled(hints, format::dim()),
@@ -290,13 +381,13 @@ pub fn draw_chart(frame: &mut Frame, area: Rect, req: ChartRequest<'_>) -> Optio
         }
     };
 
-    let geo = chart_geometry(
+    let geo = chart_geometry_panels(
         inner,
         candles,
         cursor,
         hover,
         show_volume,
-        indicator.is_oscillator(),
+        panels,
     );
     draw_chart_panes(frame, candles, &req, geo);
     let ChartGeometry {
@@ -386,7 +477,11 @@ fn draw_chart_panes(
     }
 
     let window = start..start + visible_n;
-    let overlays = price_overlays(indicator, series, candles.len(), window.clone());
+    let overlays = if !req.computed.is_empty() {
+        computed_overlays(req.computed, candles.len(), window.clone())
+    } else {
+        price_overlays(indicator, series, candles.len(), window.clone())
+    };
     for line in &overlays {
         (min, max) = fold_range((min, max), line.values);
     }
@@ -408,18 +503,74 @@ fn draw_chart_panes(
     if axis_area.height > 0 {
         draw_time_axis(frame, axis_area, visible, pad, chart_w, axis_cols);
     }
-    if oscillator_area.height > 0
-        && let Some(pane) = oscillator(indicator, series, candles.len(), window)
-    {
-        draw_oscillator_pane(
-            frame,
-            oscillator_area,
-            &pane,
-            visible_n,
-            hovered,
-            pad,
-            axis_cols,
-        );
+    if oscillator_area.height > 0 {
+        if !req.computed.is_empty() {
+            let panels = computed_oscillators(req.computed, candles.len(), window, readout_idx);
+            if !panels.is_empty() {
+                let count = panels.len();
+                let each_h = (oscillator_area.height / u16::try_from(count).unwrap_or(1)).max(1);
+                let mut y = oscillator_area.y;
+                let end_y = oscillator_area.y + oscillator_area.height;
+                for (idx, panel) in panels.iter().enumerate() {
+                    if y >= end_y {
+                        break;
+                    }
+                    let h = if idx + 1 == count {
+                        end_y - y
+                    } else {
+                        each_h.min(end_y - y)
+                    };
+                    let sub = Rect {
+                        x: oscillator_area.x,
+                        y,
+                        width: oscillator_area.width,
+                        height: h,
+                    };
+                    if h >= 3 {
+                        let header_area = Rect { height: 1, ..sub };
+                        let plot_area = Rect {
+                            y: sub.y + 1,
+                            height: sub.height - 1,
+                            ..sub
+                        };
+                        frame.render_widget(
+                            Paragraph::new(Span::styled(&panel.label, format::dim())),
+                            header_area,
+                        );
+                        draw_oscillator_pane(
+                            frame,
+                            plot_area,
+                            &panel.osc,
+                            visible_n,
+                            hovered,
+                            pad,
+                            axis_cols,
+                        );
+                    } else {
+                        draw_oscillator_pane(
+                            frame,
+                            sub,
+                            &panel.osc,
+                            visible_n,
+                            hovered,
+                            pad,
+                            axis_cols,
+                        );
+                    }
+                    y += h;
+                }
+            }
+        } else if let Some(pane) = oscillator(indicator, series, candles.len(), window) {
+            draw_oscillator_pane(
+                frame,
+                oscillator_area,
+                &pane,
+                visible_n,
+                hovered,
+                pad,
+                axis_cols,
+            );
+        }
     }
     if volume_area.height > 0 {
         draw_volume_pane(frame, volume_area, visible, hovered, pad, axis_cols);
@@ -485,6 +636,7 @@ mod pointer_tests {
                 show_volume: true,
                 indicator: ChartIndicator::None,
                 series: &indicators::series(ChartIndicator::None, candles),
+                computed: &[],
             },
         )
     }
@@ -614,6 +766,7 @@ mod pointer_tests {
                             show_volume: true,
                             indicator: ChartIndicator::None,
                             series: &indicators::series(ChartIndicator::None, &[]),
+                            computed: &[],
                         },
                     );
                 })

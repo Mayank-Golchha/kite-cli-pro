@@ -65,7 +65,7 @@ impl App {
         }
     }
 
-    pub(in crate::tui::app) fn switch_workspace(&mut self, workspace: impl Into<WorkspaceId>) {
+    pub(in crate::tui) fn switch_workspace(&mut self, workspace: impl Into<WorkspaceId>) {
         let workspace = workspace.into();
         if self.workspace == workspace {
             return;
@@ -99,7 +99,7 @@ impl App {
         self.workspaces.focused(self.workspace)
     }
 
-    pub(in crate::tui::app) fn focus_pane(&mut self, pane: PaneId) {
+    pub(in crate::tui) fn focus_pane(&mut self, pane: PaneId) {
         if self
             .workspaces
             .maximized(self.workspace)
@@ -202,7 +202,7 @@ impl App {
         }
     }
 
-    pub(in crate::tui::app) fn toggle_maximize(&mut self) {
+    pub(in crate::tui) fn toggle_maximize(&mut self) {
         let pane = self.focused_pane();
         self.workspaces.toggle_maximize(self.workspace, pane);
         self.remember_workspace_focus();

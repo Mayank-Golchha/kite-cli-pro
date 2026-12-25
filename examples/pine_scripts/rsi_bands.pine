@@ -1,0 +1,6 @@
+//@version=5
+indicator("RSI with Thresholds", overlay=false)
+r = ta.rsi(close, 14)
+plot(r, title="RSI(14)", color=color.aqua)
+plot(70, title="Overbought", color=color.red)
+plot(30, title="Oversold", color=color.green)

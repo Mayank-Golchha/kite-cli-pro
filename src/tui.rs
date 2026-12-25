@@ -1,8 +1,9 @@
 pub(crate) mod alerts;
 mod app;
 mod bids;
+pub mod bridge;
 mod candles;
-pub(crate) mod data;
+pub mod data;
 mod event;
 mod form;
 pub(crate) mod format;

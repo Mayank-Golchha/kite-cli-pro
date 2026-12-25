@@ -204,6 +204,9 @@ impl App {
     }
 
     fn spawn_candles(&mut self, key: SeriesKey) {
+        if self.bridge_mode {
+            return;
+        }
         data::spawn_fetch_candles(
             self.client.clone(),
             self.events_tx.clone(),

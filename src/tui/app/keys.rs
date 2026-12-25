@@ -5,6 +5,32 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 impl App {
     pub(in crate::tui::app) fn on_paste(&mut self, text: &str) {
+        if let Some(Modal::PineEditor(state)) = self.modals.last_mut() {
+            let norm = text.replace("\r\n", "\n").replace('\r', "\n");
+            match state.focus {
+                super::modals::indicators::PineFocus::Editor => {
+                    for ch in norm.chars() {
+                        if ch == '\n' {
+                            state.insert_newline();
+                        } else if !ch.is_control() || ch == '\t' {
+                            state.insert_char(ch);
+                        }
+                    }
+                }
+                super::modals::indicators::PineFocus::Name => {
+                    for ch in norm.chars().filter(|c| !c.is_control()) {
+                        state.name.push(ch);
+                    }
+                }
+                super::modals::indicators::PineFocus::ImportPath => {
+                    for ch in norm.chars().filter(|c| !c.is_control()) {
+                        state.import_path.push(ch);
+                    }
+                }
+                super::modals::indicators::PineFocus::Scripts => {}
+            }
+            return;
+        }
         if let Some(Modal::Notes(state)) = self.modals.last_mut() {
             if let Some(editor) = state.editor.as_mut() {
                 for character in text.replace("\r\n", "\n").replace('\r', "\n").chars() {
@@ -139,6 +165,9 @@ impl App {
             Some(Modal::AtoItem(state)) => self.key_ato_item(key, state),
             Some(Modal::EventLog(state)) => self.key_event_log(key, state),
             Some(Modal::Notes(state)) => self.key_notes(key, state),
+            Some(Modal::IndicatorBrowser(state)) => self.key_indicator_browser(key, state),
+            Some(Modal::IndicatorManager(state)) => self.key_indicator_manager(key, state),
+            Some(Modal::PineEditor(state)) => self.key_pine_editor(key, state),
             Some(Modal::Funds) => {
                 if !matches!(key.code, KeyCode::Esc | KeyCode::Char('q' | 'F')) {
                     self.modals.push(Modal::Funds);
@@ -231,14 +260,38 @@ impl App {
                 self.toggle_chart_volume(pane);
             }
 
-            KeyCode::Char('I') if self.acting_chart(pane).is_some() => {
+            KeyCode::Char('I')
+                if key.modifiers.contains(KeyModifiers::CONTROL)
+                    && self.acting_chart(pane).is_some() =>
+            {
                 self.cycle_chart_indicator(pane);
+            }
+            KeyCode::Char('I') if self.acting_chart(pane).is_some() => {
+                self.open_indicator_browser();
+            }
+            KeyCode::Char('M') if self.acting_chart(pane).is_some() => {
+                self.open_indicator_manager();
+            }
+            KeyCode::Char('P')
+                if self.acting_chart(pane).is_some() && pane != PaneId::OverviewMovers =>
+            {
+                self.open_pine_editor();
             }
             KeyCode::Char('h') if self.acting_chart(pane).is_some() => {
                 self.move_chart_cursor(pane, true);
             }
             KeyCode::Char('l') if self.acting_chart(pane).is_some() => {
                 self.move_chart_cursor(pane, false);
+            }
+            KeyCode::Char('H') if self.acting_chart(pane).is_some() => {
+                for _ in 0..10 {
+                    self.move_chart_cursor(pane, true);
+                }
+            }
+            KeyCode::Char('L') if self.acting_chart(pane).is_some() => {
+                for _ in 0..10 {
+                    self.move_chart_cursor(pane, false);
+                }
             }
             KeyCode::Char('j') | KeyCode::Down => self.move_selection(1),
             KeyCode::Char('k') | KeyCode::Up => self.move_selection(-1),

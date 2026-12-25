@@ -697,6 +697,11 @@ struct IndicatorMemo {
     series: indicators::Series,
 }
 
+struct MultiIndicatorMemo {
+    key: (SeriesKey, u64, u64),
+    items: Vec<indicators::ComputedIndicator>,
+}
+
 pub struct ChartPane {
     id: ChartId,
     binding: ChartBinding,
@@ -704,9 +709,13 @@ pub struct ChartPane {
     interval: ChartInterval,
     volume: bool,
     indicator: ChartIndicator,
+    active: Vec<indicators::IndicatorInstance>,
+    active_rev: u64,
+    next_uid: u64,
     cursor: Option<usize>,
     hover: Option<ChartHover>,
     memo: RefCell<Option<IndicatorMemo>>,
+    multi_memo: RefCell<Option<MultiIndicatorMemo>>,
 }
 
 impl ChartPane {
@@ -724,9 +733,13 @@ impl ChartPane {
             interval,
             volume,
             indicator,
+            active: Vec::new(),
+            active_rev: 0,
+            next_uid: 1,
             cursor: None,
             hover: None,
             memo: RefCell::new(None),
+            multi_memo: RefCell::new(None),
         }
     }
 
@@ -881,6 +894,123 @@ impl ChartPane {
                 .as_ref()
                 .expect("the memo was just populated above")
                 .series
+        })
+    }
+
+    pub fn active_indicators(&self) -> &[indicators::IndicatorInstance] {
+        &self.active
+    }
+
+    pub fn bump_indicators_rev(&mut self) {
+        self.active_rev = self.active_rev.wrapping_add(1);
+    }
+
+    pub fn alloc_indicator_uid(&mut self) -> u64 {
+        let uid = self.next_uid;
+        self.next_uid = self.next_uid.wrapping_add(1);
+        uid
+    }
+
+    pub fn add_indicator(&mut self, mut instance: indicators::IndicatorInstance) -> u64 {
+        if instance.uid == 0 {
+            instance.uid = self.alloc_indicator_uid();
+        }
+        let uid = instance.uid;
+        self.active.push(instance);
+        self.bump_indicators_rev();
+        uid
+    }
+
+    pub fn remove_indicator(&mut self, uid: u64) -> bool {
+        let before = self.active.len();
+        self.active.retain(|item| item.uid != uid);
+        if self.active.len() != before {
+            self.bump_indicators_rev();
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn toggle_indicator_visibility(&mut self, uid: u64) -> bool {
+        if let Some(item) = self.active.iter_mut().find(|item| item.uid == uid) {
+            item.visible = !item.visible;
+            self.bump_indicators_rev();
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn move_indicator(&mut self, uid: u64, delta: isize) -> bool {
+        let Some(idx) = self.active.iter().position(|item| item.uid == uid) else {
+            return false;
+        };
+        let target = idx.saturating_add_signed(delta).min(self.active.len() - 1);
+        if target == idx {
+            return false;
+        }
+        self.active.swap(idx, target);
+        self.bump_indicators_rev();
+        true
+    }
+
+    pub fn update_indicator(&mut self, updated: indicators::IndicatorInstance) -> bool {
+        if let Some(slot) = self.active.iter_mut().find(|item| item.uid == updated.uid) {
+            *slot = updated;
+            self.bump_indicators_rev();
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn computed_indicators(
+        &self,
+        token: u32,
+        store: &CandleStore,
+        pine_store: &indicators::pine::PineScriptStore,
+    ) -> Ref<'_, [indicators::ComputedIndicator]> {
+        let key = self.key_for(token);
+        let memo_key = (key, store.generation(key), self.active_rev);
+        let stale = self.multi_memo.borrow().as_ref().map(|m| m.key) != Some(memo_key);
+        if stale {
+            let candles = store.candles(key).unwrap_or_default();
+            let mut items = Vec::with_capacity(self.active.len());
+            for inst in &self.active {
+                if !inst.visible {
+                    continue;
+                }
+                let output = match &inst.kind {
+                    indicators::IndicatorKind::Builtin(id) => {
+                        indicators::compute_builtin(id, &inst.params, candles)
+                    }
+                    indicators::IndicatorKind::PineScript { id, .. } => {
+                        if let Some(entry) = pine_store.get(id) {
+                            indicators::pine::execute_pine(&entry.source, candles, &inst.params)
+                        } else {
+                            indicators::IndicatorOutput {
+                                error: Some(format!("Pine script '{id}' not found")),
+                                ..Default::default()
+                            }
+                        }
+                    }
+                };
+                items.push(indicators::ComputedIndicator {
+                    instance: inst.clone(),
+                    output,
+                });
+            }
+            *self.multi_memo.borrow_mut() = Some(MultiIndicatorMemo {
+                key: memo_key,
+                items,
+            });
+        }
+        Ref::map(self.multi_memo.borrow(), |memo| {
+            memo.as_ref()
+                .expect("the multi memo was just populated above")
+                .items
+                .as_slice()
         })
     }
 

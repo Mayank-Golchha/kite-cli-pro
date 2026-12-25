@@ -23,6 +23,15 @@ rust-version = "1.99"
 publish = false
 license = "MIT"
 repository = "https://github.com/zerodha/kite-cli"
+default-run = "kite"
+
+[[bin]]
+name = "kite"
+path = "src/main.rs"
+
+[[bin]]
+name = "kite-ta"
+path = "src/bin/kite_ta.rs"
 
 [lints]
 workspace = true
@@ -43,6 +52,8 @@ tokio = { workspace = true, features = ["signal", "process"] }
 uuid = { version = "=1.28.0", features = ["v4"] }
 url.workspace = true
 clap_complete = "4.6"
+pine-lang = "0.2.6"
+rustls = { version = "0.23.49", default-features = false, features = ["ring"] }
 
 [dev-dependencies]
 httpmock.workspace = true

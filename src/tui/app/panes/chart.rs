@@ -32,7 +32,7 @@ impl App {
         }
     }
 
-    pub(in crate::tui::app) fn acting_chart(&self, pane: PaneId) -> Option<PaneId> {
+    pub(in crate::tui) fn acting_chart(&self, pane: PaneId) -> Option<PaneId> {
         match pane {
             _ if pane.is_chart() => Some(pane),
             _ if self.chart_panel_pane() == Some(pane) => Some(pane),

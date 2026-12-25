@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Repository = 'zerodha/kite-cli'
+$Repository = 'Mayank-Golchha/kite-cli-pro'
 $Target = 'x86_64-pc-windows-msvc'
 $TemporaryDirectory = Join-Path ([IO.Path]::GetTempPath()) ("kite-install-" + [guid]::NewGuid())
 $OwnedTemporaryDirectory = $false

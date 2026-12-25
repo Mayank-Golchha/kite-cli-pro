@@ -1,7 +1,7 @@
 use super::{
     CANDLE_STRIDE, CROSSHAIR, Candle, ChartInterval, Color, DOJI_GLYPH, Frame, IndicatorLine, Line,
-    Modifier, Oscillator, Paragraph, PlacedLine, Rect, Span, Style, VBLOCKS, format, line_at,
-    price_to_row,
+    Modifier, Oscillator, Paragraph, PlacedLine, Rect, Span, Style, VBLOCKS, format, gap_at,
+    line_at, price_to_row,
 };
 
 #[expect(
@@ -60,12 +60,13 @@ pub(super) fn draw_price_pane(
         }
         for (col, candle) in visible.iter().enumerate() {
             let overlay = line_at(&placed, col, r);
+            let gap_overlay = gap_at(&placed, col, r);
             let overlay_span =
                 |(ch, color): (&'static str, Color)| Span::styled(ch, Style::default().fg(color));
             if ltp_row == Some(r) {
                 spans.push(ltp_dot());
-            } else if let Some(overlay) = overlay {
-                spans.push(overlay_span(overlay));
+            } else if let Some(gap) = gap_overlay {
+                spans.push(overlay_span(gap));
             } else {
                 spans.push(Span::raw(" "));
             }
@@ -138,22 +139,37 @@ pub(super) fn draw_oscillator_pane(
             spans.push(Span::raw(" ".repeat(pad)));
         }
         for col in 0..visible_n {
-            match line_at(&placed, col, r) {
-                Some((ch, color)) => {
-                    let style = if hovered == Some(col) {
-                        Style::default().fg(color).add_modifier(Modifier::BOLD)
+            let gap = gap_at(&placed, col, r);
+            let cell = line_at(&placed, col, r);
+            let style_of = |color: Color| {
+                if hovered == Some(col) {
+                    Style::default().fg(color).add_modifier(Modifier::BOLD)
+                } else {
+                    Style::default().fg(color)
+                }
+            };
+            match (gap, cell) {
+                (Some((gch, gcol)), Some((cch, ccol))) => {
+                    spans.push(Span::styled(gch, style_of(gcol)));
+                    spans.push(Span::styled(cch, style_of(ccol)));
+                }
+                (Some((gch, gcol)), None) => {
+                    spans.push(Span::styled(gch, style_of(gcol)));
+                    if hovered == Some(col) {
+                        spans.push(Span::styled(CROSSHAIR, format::dim()));
                     } else {
-                        Style::default().fg(color)
-                    };
-                    for _ in 0..CANDLE_STRIDE {
-                        spans.push(Span::styled(ch, style));
+                        spans.push(Span::raw(" "));
                     }
                 }
-                None if hovered == Some(col) => {
+                (None, Some((cch, ccol))) => {
+                    spans.push(Span::raw(" "));
+                    spans.push(Span::styled(cch, style_of(ccol)));
+                }
+                (None, None) if hovered == Some(col) => {
                     spans.push(Span::raw(" "));
                     spans.push(Span::styled(CROSSHAIR, format::dim()));
                 }
-                None => spans.push(Span::raw("  ")),
+                (None, None) => spans.push(Span::raw("  ")),
             }
         }
         if axis_cols > 0 {
@@ -489,6 +505,7 @@ mod ltp_and_readout_tests {
                 show_volume: true,
                 indicator,
                 series: &indicators::series(indicator, candles),
+                computed: &[],
             },
         )
     }
@@ -760,6 +777,7 @@ mod tag_and_readout_tests {
                 show_volume: false,
                 indicator: ChartIndicator::None,
                 series: &indicators::series(ChartIndicator::None, candles),
+                computed: &[],
             },
         );
         (buffer, hit.expect("these sizes always draw a plot"))

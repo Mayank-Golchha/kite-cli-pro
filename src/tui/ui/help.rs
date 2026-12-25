@@ -183,7 +183,7 @@ mod tests {
             let rows = modal_rows(PaneId::OrdersBook, width, TALL);
             let indicator = rows
                 .iter()
-                .position(|row| row.contains("cycle chart indicator"))
+                .position(|row| row.contains("open indicator browser"))
                 .unwrap_or_else(|| panic!("the I entry must render at {width}:\n{rows:#?}"));
             assert!(
                 rows[indicator].contains(&shift_label("I")),

@@ -111,7 +111,31 @@ impl App {
             return;
         }
 
-        if self.modals.is_empty() && self.hit.borrow().chart_under(column, row).is_some() {
+        let chart_info = if self.modals.is_empty() {
+            self.hit
+                .borrow()
+                .chart_under(column, row)
+                .map(|e| (e.chart, e.hit.token, e.hit.interval))
+        } else {
+            None
+        };
+        if let Some((id, token, interval)) = chart_info {
+            let len = self
+                .candles
+                .candles(crate::tui::candles::SeriesKey::new(token, interval))
+                .map_or(0, <[crate::tui::data::Candle]>::len);
+            if len > 0
+                && let Some(chart) = self.chart_by_id_mut(id)
+            {
+                let step = 5usize;
+                let next = match chart.cursor() {
+                    None if delta < 0 => Some(step.min(len - 1)),
+                    None => None,
+                    Some(cur) if delta < 0 => Some((cur + step).min(len - 1)),
+                    Some(cur) => cur.checked_sub(step).filter(|&v| v > 0),
+                };
+                chart.set_cursor(next);
+            }
             return;
         }
         let action = self

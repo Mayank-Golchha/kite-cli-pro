@@ -74,6 +74,10 @@ use tokio::sync::mpsc;
 pub use modals::alert::{AlertFormFocus, AlertFormStage, AlertFormState};
 pub use modals::ato::{AtoItemFocus, AtoItemFormState};
 pub use modals::events::EventLogState;
+pub use modals::indicators::{
+    BrowserCategory, BrowserItemKind, IndicatorBrowserState, IndicatorManagerState,
+    PineEditorState, PineFocus,
+};
 pub use modals::order_detail::OrderDetailState;
 pub use modals::picker::WorkspacePickerState;
 pub use modals::products::{
@@ -119,7 +123,7 @@ pub struct ChartTarget {
     pub exchange: String,
     pub tradingsymbol: String,
     pub instrument_token: u32,
-    row_identity: String,
+    pub(in crate::tui) row_identity: String,
 }
 
 impl ChartTarget {
@@ -271,6 +275,10 @@ pub struct App {
     screener_presets: Vec<crate::app_api::screener::ScreenerPreset>,
 
     pub movers_failed: Option<String>,
+    pub pine_store: crate::tui::indicators::pine::PineScriptStore,
+    pub indicator_favorites: Vec<String>,
+    pub indicator_recent: Vec<String>,
+    pub bridge_mode: bool,
     pub positions: Option<PositionsData>,
     positions_grouping: Option<PositionGrouping>,
     /// The groups of `positions.net`. Empty while the table is not grouped.
@@ -302,7 +310,7 @@ pub struct App {
 
     default_product: Option<usize>,
 
-    candles: CandleStore,
+    pub(in crate::tui) candles: CandleStore,
 
     pub circuits: HashMap<u32, Option<(f64, f64)>>,
     circuits_inflight: HashSet<u32>,

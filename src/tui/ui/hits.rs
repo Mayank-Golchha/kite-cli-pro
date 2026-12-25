@@ -57,6 +57,9 @@ pub enum HitList {
     WorkspacePicker,
     EventLog,
     Notes,
+    IndicatorBrowser,
+    IndicatorManager,
+    PineScripts,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -127,7 +130,11 @@ fn list_identity(app: &App, list: HitList) -> u64 {
         HitList::Search | HitList::ThemePicker | HitList::EventLog | HitList::Notes => {
             hash_modal_rows(app, &mut hasher);
         }
-        HitList::Palette | HitList::WorkspacePicker => {}
+        HitList::Palette
+        | HitList::WorkspacePicker
+        | HitList::IndicatorBrowser
+        | HitList::IndicatorManager
+        | HitList::PineScripts => {}
     }
     hasher.finish()
 }

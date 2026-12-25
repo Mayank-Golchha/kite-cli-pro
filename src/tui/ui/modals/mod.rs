@@ -5,6 +5,7 @@ mod confirm;
 mod conversion;
 mod events;
 mod funds;
+mod indicators;
 mod layout;
 mod note_editor;
 mod notes;
@@ -63,6 +64,9 @@ pub fn draw_modal(frame: &mut Frame, modal: &Modal, app: &App) {
         Modal::EventLog(state) => draw_event_log(frame, state, app),
         Modal::Notes(state) => draw_notes(frame, state, app),
         Modal::Funds => draw_funds(frame, app),
+        Modal::IndicatorBrowser(state) => indicators::draw_indicator_browser(frame, state, app),
+        Modal::IndicatorManager(state) => indicators::draw_indicator_manager(frame, state, app),
+        Modal::PineEditor(state) => indicators::draw_pine_editor(frame, state, app),
     }
 }
 

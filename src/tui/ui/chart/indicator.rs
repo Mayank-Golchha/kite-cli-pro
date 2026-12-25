@@ -47,6 +47,40 @@ pub(super) fn line_at(
         .map(|line| (line.glyph, line.color))
 }
 
+pub(super) fn gap_at(
+    placed: &[PlacedLine],
+    col: usize,
+    r: usize,
+) -> Option<(&'static str, Color)> {
+    for line in placed {
+        let Some(curr) = line.rows.get(col).copied().flatten() else {
+            continue;
+        };
+        let prev = col
+            .checked_sub(1)
+            .and_then(|p| line.rows.get(p).copied().flatten());
+        match prev {
+            Some(prev) if prev == curr && curr == r => return Some((line.glyph, line.color)),
+            Some(prev) if prev != curr && line.glyph != "▄" => {
+                let lo = prev.min(curr);
+                let hi = prev.max(curr);
+                if r > lo && r < hi {
+                    return Some(("│", line.color));
+                }
+                if r == prev {
+                    return Some((if curr > prev { "╮" } else { "╯" }, line.color));
+                }
+                if r == curr {
+                    return Some((if curr > prev { "╰" } else { "╭" }, line.color));
+                }
+            }
+            None if curr == r => return Some((line.glyph, line.color)),
+            _ => {}
+        }
+    }
+    None
+}
+
 pub(super) fn fold_range(range: (f64, f64), values: &[Option<f64>]) -> (f64, f64) {
     values
         .iter()
@@ -136,6 +170,135 @@ pub(super) fn oscillator(
         }
         _ => None,
     }
+}
+
+pub(super) fn computed_overlays<'a>(
+    computed: &'a [indicators::ComputedIndicator],
+    len: usize,
+    window: Range<usize>,
+) -> Vec<IndicatorLine<'a>> {
+    if window.end > len || window.is_empty() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for item in computed {
+        if !item.instance.visible
+            || item.instance.location != indicators::DisplayLocation::Overlay
+            || item.output.error.is_some()
+        {
+            continue;
+        }
+        for line in &item.output.lines {
+            if line.values.len() < window.end {
+                continue;
+            }
+            let color = line
+                .color
+                .filter(|_| item.instance.color == indicators::ColorChoice::Auto)
+                .unwrap_or(item.instance.color)
+                .to_color();
+            let glyph = if item.instance.line_style != indicators::LineStyle::Solid {
+                item.instance.line_style.glyph()
+            } else {
+                line.style.glyph()
+            };
+            out.push(IndicatorLine {
+                values: &line.values[window.clone()],
+                glyph,
+                color,
+            });
+        }
+    }
+    out
+}
+
+pub(super) struct NamedOscillator<'a> {
+    pub(super) label: String,
+    pub(super) osc: Oscillator<'a>,
+}
+
+pub(super) fn computed_oscillators<'a>(
+    computed: &'a [indicators::ComputedIndicator],
+    len: usize,
+    window: Range<usize>,
+    readout_idx: usize,
+) -> Vec<NamedOscillator<'a>> {
+    if window.end > len || window.is_empty() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for item in computed {
+        if !item.instance.visible
+            || item.instance.location != indicators::DisplayLocation::Panel
+            || item.output.error.is_some()
+        {
+            continue;
+        }
+        let mut lines = Vec::new();
+        let mut lo = f64::INFINITY;
+        let mut hi = f64::NEG_INFINITY;
+        let mut readout_vals = Vec::new();
+        for line in &item.output.lines {
+            if line.values.len() < window.end {
+                continue;
+            }
+            let slice = &line.values[window.clone()];
+            (lo, hi) = fold_range((lo, hi), slice);
+            let color = line
+                .color
+                .filter(|_| item.instance.color == indicators::ColorChoice::Auto)
+                .unwrap_or(item.instance.color)
+                .to_color();
+            let glyph = if item.instance.line_style != indicators::LineStyle::Solid {
+                item.instance.line_style.glyph()
+            } else {
+                line.style.glyph()
+            };
+            if let Some(Some(v)) = line.values.get(readout_idx) {
+                readout_vals.push(format::price(*v));
+            }
+            lines.push(IndicatorLine {
+                values: slice,
+                glyph,
+                color,
+            });
+        }
+        if lines.is_empty() {
+            continue;
+        }
+        let (min, max) = if let Some((f_lo, f_hi)) = item.output.fixed_bounds {
+            (f_lo, f_hi)
+        } else if lo.is_finite() && hi.is_finite() {
+            if (hi - lo).abs() < 1e-12 {
+                (lo - 1.0, hi + 1.0)
+            } else {
+                (lo, hi)
+            }
+        } else {
+            (0.0, 1.0)
+        };
+        let (top_label, bottom_label) = if (min + max).abs() < 1e-9 && max > 0.0 {
+            macd_axis_labels(max)
+        } else {
+            (format::price(max), format::price(min))
+        };
+        let label = if readout_vals.is_empty() {
+            item.instance.short_label()
+        } else {
+            format!("{} {}", item.instance.short_label(), readout_vals.join("/"))
+        };
+        out.push(NamedOscillator {
+            label,
+            osc: Oscillator {
+                lines,
+                min,
+                max,
+                top_label,
+                bottom_label,
+            },
+        });
+    }
+    out
 }
 
 const MACD_MAX_DECIMALS: usize = 6;
@@ -246,6 +409,7 @@ mod indicator_tests {
                 show_volume: true,
                 indicator,
                 series: &indicators::series(indicator, candles),
+                computed: &[],
             },
         )
         .0

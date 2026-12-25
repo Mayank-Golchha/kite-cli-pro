@@ -1,0 +1,9 @@
+//@version=5
+indicator("Price Z-Score", overlay=false)
+len = 20
+basis = ta.sma(close, len)
+dev = ta.stdev(close, len)
+z = dev > 0 ? (close - basis) / dev : 0.0
+plot(z, title="Z-Score", color=color.yellow)
+plot(2.0, title="+2 SD", color=color.red)
+plot(-2.0, title="-2 SD", color=color.green)

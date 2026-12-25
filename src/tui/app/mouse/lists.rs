@@ -87,6 +87,69 @@ impl App {
                     state.selected = index.min(max_row);
                 }
             }
+            ui::HitList::IndicatorBrowser => {
+                let cloned = match self.modals.last() {
+                    Some(Modal::IndicatorBrowser(state)) => Some(state.clone()),
+                    _ => None,
+                };
+                if let Some(state) = cloned {
+                    let entries = state.entries(self);
+                    if !entries.is_empty() {
+                        let clamped = index.min(entries.len() - 1);
+                        if state.selected == clamped {
+                            if let Some(entry) = entries.get(clamped) {
+                                self.add_browser_entry(entry);
+                            }
+                        } else if let Some(Modal::IndicatorBrowser(st)) = self.modals.last_mut() {
+                            st.selected = clamped;
+                            st.search_focused = false;
+                        }
+                    }
+                }
+            }
+            ui::HitList::IndicatorManager => {
+                let active = self
+                    .acting_chart(self.focused_pane())
+                    .and_then(|p| self.chart_of(p))
+                    .map(|c| c.active_indicators().to_vec())
+                    .unwrap_or_default();
+                if !active.is_empty()
+                    && let Some(Modal::IndicatorManager(state)) = self.modals.last_mut()
+                {
+                    let clamped = index.min(active.len() - 1);
+                    if state.selected == clamped && state.editing.is_none() {
+                        if let Some(inst) = active.get(clamped).cloned() {
+                            state.editing = Some(
+                                crate::tui::app::modals::indicators::IndicatorSettingsState {
+                                    instance: inst,
+                                    field: 0,
+                                },
+                            );
+                        }
+                    } else {
+                        state.selected = clamped;
+                    }
+                }
+            }
+            ui::HitList::PineScripts => {
+                let len = self.pine_store.scripts.len();
+                if len > 0
+                    && let Some(Modal::PineEditor(state)) = self.modals.last_mut()
+                {
+                    let clamped = index.min(len - 1);
+                    state.script_idx = clamped;
+                    state.focus = crate::tui::app::modals::indicators::PineFocus::Scripts;
+                    if let Some(entry) = self.pine_store.scripts.get(clamped) {
+                        *state =
+                            crate::tui::app::modals::indicators::PineEditorState::from_entry(
+                                &entry.id,
+                                &entry.name,
+                                &entry.source,
+                                clamped,
+                            );
+                    }
+                }
+            }
         }
     }
 
@@ -107,7 +170,10 @@ impl App {
             | ui::HitList::ThemePicker
             | ui::HitList::WorkspacePicker
             | ui::HitList::EventLog
-            | ui::HitList::Notes => self.press(if delta < 0 {
+            | ui::HitList::Notes
+            | ui::HitList::IndicatorBrowser
+            | ui::HitList::IndicatorManager
+            | ui::HitList::PineScripts => self.press(if delta < 0 {
                 KeyCode::Up
             } else {
                 KeyCode::Down

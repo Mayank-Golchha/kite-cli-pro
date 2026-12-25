@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-RELEASES=https://github.com/zerodha/kite-cli/releases
+RELEASES=https://github.com/Mayank-Golchha/kite-cli-pro/releases
 
 fail() {
     printf 'kite install: %s\n' "$*" >&2

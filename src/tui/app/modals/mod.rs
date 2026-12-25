@@ -6,6 +6,7 @@ pub(super) mod cancellation;
 pub(super) mod confirm;
 pub(super) mod conversion;
 pub(super) mod events;
+pub(super) mod indicators;
 pub(super) mod notes;
 pub(super) mod order_detail;
 pub(super) mod picker;
@@ -19,6 +20,7 @@ use super::{
     AlertFormState, AtoItemFormState, EventLogState, OrderDetailState, PaletteState, SearchState,
     ThemePickerState, WorkspacePickerState,
 };
+use indicators::{IndicatorBrowserState, IndicatorManagerState, PineEditorState};
 use crate::tui::data::AlertTrigger;
 use crate::tui::notes::NotesState;
 use crate::tui::ticket::{ConfirmState, PositionConversionState, TicketState};
@@ -82,4 +84,7 @@ pub enum Modal {
     Notes(NotesState),
 
     Funds,
+    IndicatorBrowser(IndicatorBrowserState),
+    IndicatorManager(IndicatorManagerState),
+    PineEditor(PineEditorState),
 }

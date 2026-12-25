@@ -1,109 +1,118 @@
-# Kite CLI
+# Kite CLI Pro
 
-The official command-line interface and full-screen terminal workspace for [Zerodha Kite](https://kite.zerodha.com). Monitor live market data, analyse charts and option chains, manage your portfolio, and place orders directly from your terminal or shell scripts.
+**Kite CLI Pro** is an extension of [Zerodha Kite CLI (`zerodha/kite-cli`)](https://github.com/zerodha/kite-cli) that upgrades the terminal charting workspace with **110+ built-in technical indicators**, **custom Pine Script v4/v5 support**, **multi-panel oscillators**, and **continuous box-drawing indicator lines** — all powered by live & historical market data from **Kite CLI**.
 
-[Releases](https://github.com/zerodha/kite-cli/releases) · [Installation](docs/INSTALL.md) · [User Guide](docs/guide/README.md) · [CLI Reference](docs/CLI_REFERENCE.md) · [Screenshots](docs/SCREENSHOTS.md)
+> Built on top of [`zerodha/kite-cli`](https://github.com/zerodha/kite-cli) · Uses Kite CLI's authenticated REST & WebSocket market data feed · Full keyboard & mouse support
 
-![A tour of all six Kite terminal views](docs/assets/demo.gif)
+---
 
-## Features
+## Screenshots
 
-- **Live market data** — Stream real-time quotes, indices, 5-level market depth, and top market movers across your Kite watchlists or custom instrument lists.
-- **Order execution & safety** — Place, modify, and cancel orders, GTT triggers, and price alerts (including alert-to-order baskets). Trading commands preview requests before submission unless `--confirm` is passed.
-- **Portfolio & funds** — Track holdings, net and day positions, real-time profit and loss, and available margins.
-- **Charts & technicals** — Read interactive candlestick charts with volume, multiple intervals, and built-in overlays and indicators (SMA, EMA, Bollinger Bands, RSI, MACD).
-- **Option chains** — Inspect live option chains with open interest, expiry selection, marks on strikes you hold, and side-by-side charts of the underlying and the selected contract.
-- **IPOs & bids** — Browse open IPOs, government securities, auctions, and corporate actions, then open one on Kite Web to apply. Mutual fund holdings sit in Portfolio, and `kite mf` covers SIPs and fund orders.
-- **Six built-in workspaces, and your own** — Switch workspaces with `1`–`9`, build up to three from the panes you use, resize or maximise panes, search instruments via the command palette, keep local trading notes, and choose from 22 built-in themes with live preview (`T`).
-- **Scriptable CLI** — Query quotes, historical candles, orders, and portfolio data from standard UNIX pipelines with structured `--json` output.
+### 110+ Built-in Indicators Browser (`I`)
+![Indicator Browser](images/indicators.png)
 
-## Installation
+### Pine Script v4/v5 Editor & Live Charting (`P`)
+![Pine Script Editor](images/pinescript.png)
 
-Install the prebuilt binary on **Linux** and **macOS** (`x86_64` and `aarch64` / Apple Silicon):
+---
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/zerodha/kite-cli/main/scripts/install.sh | sh
-```
+## What's Added Over Official Kite CLI
 
-The installer detects your platform and verifies the archive's SHA-256 checksum before extracting `kite`.
+Official `zerodha/kite-cli` ships with 5 basic indicators (`SMA`, `EMA`, `Bollinger Bands`, `RSI`, `MACD`) cycled with a single key. **Kite CLI Pro** extends it with:
 
-Install on **Windows x86_64** with PowerShell:
+- **110 Built-in Technical Indicators** across 6 categories ([full indicator list](docs/INDICATORS.md)):
+  - **Trend (25):** SMA, EMA, WMA, VWMA, HMA, DEMA, TEMA, ZLEMA, KAMA, ALMA, SMMA (RMA), T3, McGinley Dynamic, FRAMA, VIDYA, Supertrend, Ichimoku Cloud, Parabolic SAR, ADX (+DI/-DI), Aroon, Vortex, Linear Regression, Donchian Channels, Keltner Channels, Moving Average Ribbon.
+  - **Momentum (24):** RSI, Stochastic, Stochastic RSI, MACD, CCI, ROC, Momentum, Williams %R, Ultimate Oscillator, Awesome Oscillator, TRIX, TSI, Fisher Transform, CMO, RVI, PPO, DPO, Elder Ray, Connors RSI, Relative Strength, KST, Coppock Curve, Balance of Power, SMI.
+  - **Volatility (14):** ATR, NATR, Bollinger Bands, BB Width, BB %B, Historical Volatility, Chaikin Volatility, Standard Deviation, True Range, Ulcer Index, Donchian Width, Keltner Width, Mass Index, Relative Volatility Index.
+  - **Volume (20):** OBV, Session VWAP, Anchored VWAP, MFI, CMF, ADL, Chaikin Oscillator, Force Index, Ease of Movement, Volume ROC, Volume SMA, Volume EMA, Relative Volume, PVT, NVI, PVI, Volume Oscillator, Raw Money Flow, Klinger Volume Oscillator, Volume Profile (POC/VAH/VAL).
+  - **Support, Resistance & Price Levels (12):** Standard, Camarilla, Woodie's, Floor, and DeMark Pivots; Fibonacci Retracement & Extension; Previous Day/Week/Month High/Low; Opening Range High/Low; Rolling High/Low Envelope.
+  - **Other & Chart Systems (15):** Heikin Ashi, Renko Levels, Kagi Levels, Zig Zag, Bill Williams Fractals, Alligator, Gator Oscillator, Market Facilitation Index, Choppiness Index, Elder Impulse System, Supertrend Bands, Linear Regression Slope, Linear Regression R², Price Z-Score, Variance Ratio.
+- **Pine Script v4/v5 Engine** (powered by [`pine-lang`](https://crates.io/crates/pine-lang), MPL-2.0):
+  - Write, edit, import (`.pine`), validate, save locally, and apply custom Pine Script indicators directly to historical and live charts.
+  - Sandboxed local execution over Kite CLI OHLCV candles with a 750ms timeout guard and clear compile/runtime error reporting.
+- **Interactive Indicator Browser (`I`) & Active Manager (`M`)**:
+  - Search (`/`), category tabs (`←`/`→`), alphabetical sort (`s`), favorites (`f`), recently used, multi-indicator overlays & independent oscillator subpanels, per-indicator colors, line styles, thickness, and live parameter editing.
+- **Companion Data Bridge (`kite-ta`)**:
+  - Also includes `kite-ta`, a standalone charting launcher that pulls historical candles and live WebSocket ticks directly from an existing official `kite` CLI installation.
+
+---
+
+## Installation (For Non-Programmers)
+
+You do **not** need Rust, Git, or any programming tools to install Kite CLI Pro.
+
+### Windows (PowerShell)
+
+Open **PowerShell** and run:
 
 ```powershell
-irm https://raw.githubusercontent.com/zerodha/kite-cli/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/Mayank-Golchha/kite-cli-pro/main/scripts/install.ps1 | iex
 ```
 
-See [Installation](docs/INSTALL.md) for manual archive downloads, custom install paths (`KITE_INSTALL_DIR`), and verification details.
+### Linux & macOS
 
-### Upgrading
+Open your terminal and run:
 
 ```sh
-kite upgrade --check   # report whether a newer release exists
-kite upgrade           # install it with the official installer
+curl -fsSL https://raw.githubusercontent.com/Mayank-Golchha/kite-cli-pro/main/scripts/install.sh | sh
 ```
 
-`kite doctor` also reports when a newer release is available. If you installed `kite` with Nix or another package manager, upgrade it with that package manager. Re-running the install command above also upgrades to the latest release.
+### Manual Download
+Download the prebuilt archive for your platform from the [Releases](https://github.com/Mayank-Golchha/kite-cli-pro/releases) page, extract `kite` (or `kite.exe`), and place it in a folder on your `PATH`.
+
+---
 
 ## Quickstart
 
-**1. Launch the terminal workspace**
+1. **Sign in with your Zerodha account** (uses Kite CLI's standard login & session):
+   ```sh
+   kite auth login
+   ```
+2. **Launch the full trading & charting workspace**:
+   ```sh
+   kite
+   ```
+3. **Open Indicators & Pine Script** (when a Chart pane is focused):
+   - Press **`I`** → Open the **110+ Indicator Browser** (`/` to search, `←`/`→` for categories, `Enter` to add)
+   - Press **`M`** → Open the **Active Indicator Manager** (`Space` to toggle, `Enter` for settings/colors/subpanel, `K`/`J` to reorder, `Delete` to remove)
+   - Press **`P`** → Open the **Pine Script Editor** (`Ctrl+S` to save, **`Ctrl+E`** to validate & apply to chart, `Ctrl+I` to import `.pine`)
+   - Press **`Ctrl+I`** → Quick-cycle the original 5 indicators (`SMA`, `EMA`, `Bollinger`, `RSI`, `MACD`)
+   - Scroll the chart with the **mouse wheel**, **`H`/`L`** (10 bars), or **`h`/`l`** (1 bar)
+
+### Example Pine Script
+
+Paste this into the Pine Script Editor (`P`) and press **`Ctrl+E`** to apply:
+
+```pinescript
+//@version=5
+indicator("Dual EMA Crossover", overlay=true)
+fast = ta.ema(close, 9)
+slow = ta.ema(close, 21)
+plot(fast, title="Fast EMA", color=color.blue)
+plot(slow, title="Slow EMA", color=color.orange)
+```
+
+More examples are included in [`examples/pine_scripts/`](examples/pine_scripts/).
+
+---
+
+## Building from Source (Developers)
+
+Requires Rust 1.99+ (`rust-toolchain.toml`):
 
 ```sh
-kite
+git clone --recursive https://github.com/Mayank-Golchha/kite-cli-pro.git
+cd kite-cli-pro
+cargo build --release
+cargo test --lib
 ```
 
-If you aren't signed in yet, `kite` opens an interactive sign-in screen for your Kite user ID, password, and 2FA code before loading your workspace. Press `?` inside the UI to view keyboard shortcuts, `1`–`6` to switch workspaces, or `T` to change themes.
+To embed Kite API endpoints into a source build (or configure via `config.json` / environment variables), set `KITE_API_ROOT`, `KITE_DEFAULT_API_KEY`, and `KITE_TICKER_URL` before building. See [docs/guide/configuration.md](docs/guide/configuration.md) and [docs/INDICATORS.md](docs/INDICATORS.md) for full details.
 
-**2. Or use the CLI from your shell**
+---
 
-If you are running CLI commands directly without opening the TUI, sign in from the terminal first (the TUI and CLI share the same session):
+## Credits & License
 
-```sh
-kite auth login                # Sign in from the shell (use `kite doctor` to verify)
-kite portfolio summary         # Equity totals, daily movers, margin and open counts
-kite options chain NIFTY       # Nearest expiry around spot
-kite portfolio holdings        # Holdings and overall P&L
-kite portfolio positions       # Net and day positions
-kite orders list               # Today's order book
-kite user margins              # Available and utilised funds
-kite alerts list               # Active price alerts
-kite market quote NSE:INFY     # Live quote and market depth
-```
-
-Pass `--json` to any command for machine-readable output in scripts and pipelines, or `--help` to inspect available flags. See [Orders](docs/guide/orders.md) and [Scripting](docs/guide/scripting.md) for examples.
-
-**3. Use with AI coding agents (Claude Code, Codex, Cursor)**
-
-Give this prompt to your agent to install `kite` and set up the official agent skill:
-
-```text
-Fetch and follow the instructions at https://raw.githubusercontent.com/zerodha/kite-cli/main/skills/prompt.md to set me up with Kite CLI.
-```
-
-Then sign in from your own terminal with `kite auth login`. See [Using with AI agents](docs/guide/agents.md) for portfolio analysis, market research workflows, and safety details.
-
-### Shell completions
-
-Generate completions locally without signing in. For Zsh, after `compinit`, run `source <(kite completions zsh)`. For Bash, run `source <(kite completions bash)`. Fish, Elvish and PowerShell scripts are also available via `kite completions --help`.
-
-## Documentation
-
-| Guide | Description |
-| :--- | :--- |
-| [Getting started](docs/guide/getting-started.md) | First-time setup, login, session checks, and basic workflows |
-| [Terminal UI guide](docs/guide/tui.md) | Workspaces, watchlists, order tickets, charts, and keybindings |
-| [User guide](docs/guide/README.md) | Detailed guides for orders, portfolio, market data, alerts, and mutual funds |
-| [Using with AI agents](docs/guide/agents.md) | One-prompt agent setup, read-only analysis workflows, and credential safety |
-| [CLI reference](docs/CLI_REFERENCE.md) | Complete reference for all commands, subcommands, and flags |
-| [Screenshots](docs/SCREENSHOTS.md) | Full-resolution captures of all six workspaces and the theme picker |
-| [Troubleshooting](docs/guide/troubleshooting.md) | Solutions for session errors, rate limits, and terminal display issues |
-
-## Rust Client & Development
-
-The CLI uses [`kiteconnect`](https://github.com/zerodha/kiteconnect-rs), a standalone typed Rust client for the [Kite Connect v3 REST and WebSocket API](https://kite.trade/docs/connect/v3/).
-
-To build `kite` from source, run the test suite, or contribute changes, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## License
-
-Licensed under the [MIT License](LICENSE).
+- Built as an extension of **[Zerodha Kite CLI](https://github.com/zerodha/kite-cli)** (MIT License) — all core trading, portfolio, option chain, order execution, and market data connectivity come from `kite-cli`.
+- Pine Script execution powered by **[`ferranbt/pinecone` (`pine-lang`)](https://github.com/ferranbt/pinecone)** (MPL-2.0 License).
+- Licensed under the [MIT License](LICENSE).

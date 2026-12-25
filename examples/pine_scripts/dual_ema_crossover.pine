@@ -1,0 +1,6 @@
+//@version=5
+indicator("Dual EMA Crossover", overlay=true)
+fast = ta.ema(close, 9)
+slow = ta.ema(close, 21)
+plot(fast, title="Fast EMA", color=color.aqua)
+plot(slow, title="Slow EMA", color=color.orange)
