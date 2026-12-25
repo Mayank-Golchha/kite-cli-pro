@@ -187,9 +187,14 @@ struct PrivateDir(PathBuf);
 impl PrivateDir {
     fn create() -> Result<Self> {
         let path = std::env::temp_dir().join(format!("kite-upgrade-{}", uuid::Uuid::new_v4()));
-        let builder = std::fs::DirBuilder::new();
         #[cfg(unix)]
-        std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+        let builder = {
+            let mut builder = std::fs::DirBuilder::new();
+            std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+            builder
+        };
+        #[cfg(not(unix))]
+        let builder = std::fs::DirBuilder::new();
         builder
             .create(&path)
             .with_context(|| format!("could not create {}", path.display()))?;
